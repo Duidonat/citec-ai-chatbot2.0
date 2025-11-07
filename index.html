@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CITEC AI Assistant</title>
+  <meta name="theme-color" content="#7b0d10" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-2: #f2f4f9;
+      --header: #7b0d10;
+      --text: #0e1424;
+      --muted: #6b7280;
+      --blue: #2a69d1;
+      --cta-red: #c93c2e;
+      --cta-grey: #cfd5df;
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, .12);
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, .08);
+      --logo: url('citec logo.jpg'); /* Place your CITEC logo beside this file */
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px / 1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      overflow-y: scroll;
+      /* right scrollbar */
+    }
+    .stage {
+      min-height: 100vh;
+    }
+    .window {
+      min-height: 100vh;
+      width: 100%;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+    }
+    .titlebar {
+      background: linear-gradient(180deg, var(--header), #5f0a0c);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .titlebar .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: #7b0d10;
+      font-weight: 900;
+    }
+    .appname {
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+    .win-ctl {
+      display: none;
+    }
+    .content {
+      flex: 1;
+      display: block;
+      background: var(--panel);
+    }
+    .chatwrap {
+      position: relative;
+      padding: 24px;
+      padding-bottom: 96px;
+    }
+    .chatwrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--logo);
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 340px;
+      opacity: .06;
+      pointer-events: none;
+    }
+    .chat {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .msg {
+      max-width: 820px;
+      width: fit-content;
+      padding: 14px 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+      white-space: pre-line;
+    }
+    .gold {
+      background: linear-gradient(180deg, #f1d07a, #d3b24c);
+      color: #2b1e06;
+    }
+    .blue {
+      background: linear-gradient(180deg, #2a69d1, #1b53b2);
+      color: #fff;
+    }
+    .bot {
+      align-self: flex-start;
+      background: #eef2fb;
+      color: #0e1424;
+      border: 1px solid #e6ebf5;
+    }
+    .user {
+      align-self: flex-end;
+      background: #2b6bd9;
+      color: #fff;
+    }
+    .muted {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .pill {
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: #fff;
+      box-shadow: var(--shadow-md);
+    }
+    .pill.blue {
+      background: var(--blue);
+    }
+    .pill.red {
+      background: var(--cta-red);
+    }
+    .pill.grey {
+      background: var(--cta-grey);
+      color: #1b2233;
+    }
+    .pill.gold {
+      background: #f2b632;
+      color: #1f1502;
+    }
+    .composer {
+      position: sticky;
+      bottom: 0;
+      z-index: 11;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1));
+      border-top: 1px solid #e6eaf2;
+    }
+    .input {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid #e6eaf2;
+      border-radius: 16px;
+      padding: 10px 10px;
+    }
+    .input input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+    }
+    .send {
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .plane {
+      width: 18px;
+      height: 18px;
+    }
+    .send:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+    @media (max-width: 740px) {
+      .chatwrap {
+        padding: 16px;
+        padding-bottom: 92px;
+      }
+      .msg {
+        max-width: 92%;
+      }
+      .appname {
+        font-size: 15px;
+      }
+    }
+    .about-btn,
+    #aboutPanel {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="window" role="application" aria-label="CITEC AI Assistant">
+      <div class="titlebar">
+        <div class="left">
+          <div class="logo-box">AI</div>
+          <div class="appname">CITEC AI Assistant</div>
+        </div>
+      </div>
+      <div class="content">
+        <section class="chatwrap">
+          <div id="chat" class="chat">
+            <div class="msg gold">Hello! I'm your CITEC AI Assistant. How can I help you explore Information Technology and Multimedia Arts today?</div>
+            <div class="msg blue">I can provide information on CITEC programs, prerequisites, and capstone requirements.</div>
+            <div class="msg bot">
+              Quick picks:
+              <div class="cta" style="margin-top:10px">
+                <button class="pill blue" data-q="Subjects for BSIT Year 1 Sem 1">BSIT Y1 S1</button>
+                <button class="pill gold" data-q="Subjects for BSIT Year 2 Sem 1">BSIT Y2 S1</button>
+                <button class="pill blue" data-q="Subjects for BMMA Year 3 Sem 2">BMMA Y3 S2</button>
+                <button class="pill grey" data-q="Subjects for BMMA Year 1 Sem 1">BMMA Y1 S1</button>
+              </div>
+            </div>
+          </div>
+          <div class="composer">
+            <div class="input">
+              <input id="q" placeholder="Ask me anything about CITEC…" autocomplete="off" autofocus />
+              <button id="send" class="send" aria-label="Send" disabled>
+                <svg class="plane" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 11L21 3L13 21L11 13L3 11Z" stroke="#fff" stroke-width="1.5" fill="#fff"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const chat = document.getElementById('chat');
+  const q    = document.getElementById('q');
+  const send = document.getElementById('send');
+
+  /* ✅ Your live Apps Script webhook URL */
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbykEkqNTHkjDZ74xYfTvkY3khiYtwl5-jGpzssf6ZUesU4lzFoiAq-a-crMcXTka3YMVQ/exec';
+
+  function addMsg(text, who = 'bot') {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+    div.innerText = text; // preserves line breaks
+    chat.appendChild(div);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  function setSending(disabled) {
+    send.disabled = disabled;
+    send.style.opacity = disabled ? .6 : 1;
+  }
+
+  function toggleSend() {
+    send.disabled = q.value.trim().length === 0;
+  }
+  q.addEventListener('input', toggleSend);
+  document.addEventListener('DOMContentLoaded', toggleSend);
+
+  async function ask(text) {
+    addMsg(text, 'user');
+    q.value = '';
+    toggleSend();
+    setSending(true);
+
+    const typing = document.createElement('div');
+    typing.className = 'msg bot';
+    typing.textContent = 'Typing…';
+    chat.appendChild(typing);
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+
+    try {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoid CORS preflight
+        body: JSON.stringify({ query: text, session_id: crypto.randomUUID() })
+      });
+
+      const raw = await res.text();
+      let data = null;
+      try { data = JSON.parse(raw); } catch (e) {}
+
+      typing.remove();
+
+      if (!res.ok) {
+        console.error('[Webhook error]', raw);
+        addMsg(`Server error (${res.status}). ${raw || 'Please try again.'}`);
+        return;
+      }
+
+      addMsg((data && (data.answer || data.message)) || raw || 'No response.');
+    } catch (err) {
+      console.error('[fetch error]', err);
+      typing.remove();
+      addMsg('Network error. Please check your connection or webhook URL.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  send.addEventListener('click', () => { const text = q.value.trim(); if (text) ask(text); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const t = q.value.trim();
+      if (t) ask(t);
+    }
+  });
+  document.querySelectorAll('[data-q]').forEach(btn => btn.addEventListener('click', () => ask(btn.dataset.q)));
+</script>
+</body>
+</html>
